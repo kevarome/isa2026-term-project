@@ -23,6 +23,7 @@ export const messages = {
   invalidFilters: 'Invalid ticket filters.',
   invalidCursor: 'Invalid ticket page cursor.',
   messageLength: 'Describe the issue in 10 to 2,000 characters.',
+  messageNotMeaningful: 'Describe your issue using at least three letters.',
   ticketRateLimit: 'Ticket limit reached. Try again in a minute.',
   missingEdit: 'Provide a department, priority, or status update.',
   invalidEdit: 'Invalid department, priority, status, or version.',

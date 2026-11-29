@@ -6,6 +6,12 @@ const statuses = ['manual_review', 'open', 'in_progress', 'resolved', 'closed'];
 const priorityOrder = "CASE t.urgency WHEN 'high' THEN 3 WHEN 'medium' THEN 2 WHEN 'low' THEN 1 ELSE 0 END";
 const pageSize = 30;
 
+function meaningfulTicketMessage(message) {
+  const letterCount = (message.match(/\p{L}/gu) ?? []).length;
+  const compactMessage = message.replace(/\s/gu, '');
+  return letterCount >= 3 && !/^(.)\1{9,}$/u.test(compactMessage);
+}
+
 // Decode a base64url ticket cursor and check its sort mode, shape, and field values.
 // Return null for malformed or incompatible cursors before they reach the database query.
 function decodeCursor(cursor, sort) {
@@ -143,6 +149,9 @@ export class TicketController {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
     if (message.length < 10 || message.length > 2000) {
       return res.status(400).json({ error: messages.messageLength });
+    }
+    if (!meaningfulTicketMessage(message)) {
+      return res.status(422).json({ error: messages.messageNotMeaningful });
     }
     if (!(await this.env.TICKET_LIMIT.limit({ key: userId })).success) {
       return res.status(429).json({ error: messages.ticketRateLimit });
