@@ -163,7 +163,7 @@ export const openApi = {
         parameters: pageParameters, errors: [400], description: 'Up to 30 tickets per page. Customers see their own records. Staff and administrators see queues across accounts and receive original AI classifications and edit versions.'
       }),
       post: operation('Tickets', 'Submit a ticket for AI classification', ticketResponse, {
-        statusCode: 201, errors: [429], body: request(object({ message: { ...string, minLength: 10, maxLength: 2000 } }), { message: ticket.message }),
+        statusCode: 201, errors: [400, 422, 429], body: request(object({ message: { ...string, minLength: 15, maxLength: 2000 } }), { message: ticket.message }),
         description: 'A validated model suggestion sets the department and urgency. Low confidence, an invalid response or an unavailable model sends the ticket to manual review.'
       })
     },

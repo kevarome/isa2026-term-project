@@ -147,7 +147,7 @@ export class TicketController {
   async createTicket(req, res) {
     const userId = res.locals.user.id;
     const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
-    if (message.length < 10 || message.length > 2000) {
+    if (message.length < 15 || message.length > 2000) {
       return res.status(400).json({ error: messages.messageLength });
     }
     if (!meaningfulTicketMessage(message)) {

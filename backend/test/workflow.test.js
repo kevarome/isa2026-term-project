@@ -252,19 +252,22 @@ test('validates requests, protects roles and never forwards invalid ticket conte
 
   assert.equal((await request('/tickets')).status, 401);
   assert.equal((await request('/tickets', { user: 'owner', raw: '{"message"' })).status, 400);
-  for (const message of ['short', 'a'.repeat(2001), null, {}]) {
-    assert.equal((await request('/tickets', { user: 'owner', payload: { message } })).status, 400);
+  for (const message of ['short', 'a'.repeat(14), 'a'.repeat(2001), null, {}]) {
+    const result = await request('/tickets', { user: 'owner', payload: { message } });
+    assert.equal(result.status, 400);
+    if (message === 'a'.repeat(14)) assert.match(result.data.error, /15 to 2,000 characters/);
   }
-  for (const message of ['!!!!!!!!!!', 'aaaaaaaaaa', '1234567890']) {
+  for (const message of ['!!!!!!!!!!!!!!!', 'aaaaaaaaaaaaaaa', '123456789012345']) {
     const result = await request('/tickets', { user: 'owner', payload: { message } });
     assert.equal(result.status, 422);
-    assert.match(result.data.error, /at least three letters/);
+    assert.match(result.data.error, /at least 15 letters/);
   }
   assert.equal(calls(), 0);
   assert.equal(database.prepare('SELECT COUNT(*) AS count FROM api_usage').get().count, 0);
-  assert.equal((await request('/tickets', { user: 'owner', payload: { message: '连接中断，请帮忙处理' } })).status, 201);
-  assert.equal(calls(), 1);
-  assert.equal(database.prepare('SELECT COUNT(*) AS count FROM api_usage').get().count, 1);
+  assert.equal((await request('/tickets', { user: 'owner', payload: { message: '连接中断，请帮忙处理，网络持续断开。' } })).status, 201);
+  assert.equal((await request('/tickets', { user: 'owner', payload: { message: 'abcdefghijklmno' } })).status, 201);
+  assert.equal(calls(), 2);
+  assert.equal(database.prepare('SELECT COUNT(*) AS count FROM api_usage').get().count, 2);
   assert.equal((await request('/stats', { user: 'owner' })).status, 403);
   assert.equal((await request('/admin/users', { user: 'staff' })).status, 403);
   assert.equal((await request('/admin/users', { user: 'admin' })).status, 200);
