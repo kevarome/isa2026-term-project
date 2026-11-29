@@ -9,7 +9,7 @@ const pageSize = 30;
 function meaningfulTicketMessage(message) {
   const letterCount = (message.match(/\p{L}/gu) ?? []).length;
   const compactMessage = message.replace(/\s/gu, '');
-  return letterCount >= 3 && !/^(.)\1{9,}$/u.test(compactMessage);
+  return letterCount >= 15 && !/^(.)\1{9,}$/u.test(compactMessage);
 }
 
 // Decode a base64url ticket cursor and check its sort mode, shape, and field values.
