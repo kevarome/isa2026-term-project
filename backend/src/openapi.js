@@ -142,7 +142,12 @@ export const openApi = {
         body: request(object({ email, password: { ...string, format: 'password', minLength: 1, maxLength: 128 } }), { email: user.email, password: 'Example-password-42' })
       })
     },
-    '/auth/me': { get: operation('Accounts', 'Read the signed-in user and current usage headers', userResponse) },
+    '/auth/me': {
+      get: operation('Accounts', 'Read the signed-in user and current usage headers', userResponse, {
+        counted: false, headers: apiHeaders,
+        description: 'This session check returns the current allowance without consuming a call.'
+      })
+    },
     '/auth/logout': {
       post: operation('Accounts', 'Revoke the session and clear the cookie', response(object({ signedOut: { type: 'boolean' } }), { signedOut: true }), { counted: false, headers: cookieHeader })
     },

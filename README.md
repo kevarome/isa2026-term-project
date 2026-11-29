@@ -69,7 +69,7 @@ The static client and API use separate origins. The API sends only the support m
 
 ## API consumption
 
-Each account has 20 free functional requests. Ticket, statistics, administrator and current-profile requests count after authentication, including requests rejected by role or input checks. Login, registration, logout, password recovery, health, documentation and preflight are excluded. All workspaces display the server’s running total. Starting with call 21, the client warns that the free allowance has been exceeded and continues serving requests.
+Each account has 20 free functional requests. Ticket, statistics and administrator requests count after authentication, including requests rejected by role or input checks. Login, registration, logout, password recovery, current-profile checks, health, documentation and preflight are excluded. Refreshing a signed-in customer’s page uses one call to load the ticket list. All workspaces display the server’s running total. Starting with call 21, the client warns that the free allowance has been exceeded and continues serving requests.
 
 ## API reference
 
@@ -82,7 +82,7 @@ The local base URL is `http://localhost:8787/api/v1`. All paths below are relati
 | `GET /health` | Public | Returns `{"status":"ok","database":"connected"}` after a database query. |
 | `POST /auth/register` | Public | Send `email` and a `password` of 12–128 characters. Returns 201 with `user`. New accounts have the customer role (`user`). |
 | `POST /auth/login` | Public | Send `email` and `password`. Sets the session cookie and returns `user`. |
-| `GET /auth/me` | Signed in | Returns the current `user`, including their role. |
+| `GET /auth/me` | Signed in | Returns the current `user`, including their role, and the current allowance headers without consuming a call. |
 | `POST /auth/logout` | Signed in | Revokes the session and clears its cookie. Returns `{"signedOut":true}`. |
 | `POST /auth/password-reset/request` | Public | Send `email`. Returns 202 with `accepted` and `delivery` (`local` or `email`) for a valid address, including an unknown one. |
 | `POST /auth/password-reset/confirm` | Public | Send the reset `token` from the link and the new `password`. Returns `{"reset":true}` and ends all sessions for that account. Links expire after 30 minutes. |
