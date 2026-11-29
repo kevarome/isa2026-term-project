@@ -616,10 +616,16 @@ test('counts concurrent functional calls once, warns after 20 and preserves the 
   assert.equal(login.headers.get('x-api-free-limit'), '20');
   await request('/tickets', { method: 'OPTIONS' });
   await request('/auth/logout', { method: 'POST', token: login.headers.get('set-cookie').match(/ticketmaestro_session=([^;]+)/)[1] });
+  const profile = await request('/auth/me', { user: 'owner' });
+  assert.equal(profile.status, 200);
+  assert.equal(profile.headers.get('x-api-calls-used'), '0');
   const reads = await Promise.all(Array.from({ length: 20 }, () => request('/tickets', { user: 'owner' })));
   assert(reads.every(r => r.status === 200 && r.headers.get('x-api-free-exceeded') === 'false'));
   assert(reads.every(r => r.data.usage === used(r) && r.data.submissions === 0));
   assert.deepEqual(reads.map(used).sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
+  const refreshedProfile = await request('/auth/me', { user: 'owner' });
+  assert.equal(refreshedProfile.headers.get('x-api-calls-used'), '20');
+  assert.equal(refreshedProfile.headers.get('x-api-free-exceeded'), 'false');
   const create = await request('/tickets', { user: 'owner', payload: { message: samples[0].message } });
   assert.equal(create.status, 201);
   assert.equal(used(create), 21);
@@ -634,6 +640,7 @@ test('counts concurrent functional calls once, warns after 20 and preserves the 
   assert.equal(total('admin'), 1);
   const endpoint = (method, route) => report.data.endpointTotals.find(row => row.method === method && row.route === route);
   assert.equal(endpoint('GET', '/api/v1/tickets').requests, 20);
+  assert.equal(endpoint('GET', '/api/v1/auth/me').requests, 2);
   assert.equal(endpoint('POST', '/api/v1/auth/login').requests, 2);
   assert.equal(endpoint('DELETE', '/api/v1/admin/tickets/:id').requests, 0);
 });

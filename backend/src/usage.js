@@ -69,8 +69,8 @@ export class ApiUsage {
   // of the dashboard. A telemetry failure must still let the client receive its original response.
   async #record(req, res, started) {
     try {
-      // Login shows the existing allowance without consuming a call.
-      if (req.route?.path === '/auth/login' && res.locals.user) {
+      // Both sign-in and session restoration show the account's current allowance.
+      if (['/auth/login', '/auth/me'].includes(req.route?.path) && res.locals.user) {
         const row = await this.#db.prepare('SELECT total FROM user_api_consumption WHERE user_id = ?')
           .bind(res.locals.user.id).first();
         sendAllowance(res, row?.total ?? 0);

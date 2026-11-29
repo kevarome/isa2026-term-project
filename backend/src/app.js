@@ -58,7 +58,7 @@ export function createApp(env, waitUntil) {
     res.json({ status: 'ok', database: 'connected' });
   });
 
-  auth.registerRoutes(api, usage.consume, parseJson);
+  auth.registerRoutes(api, parseJson);
   const counted = [auth.authenticate, usage.consume, parseJson];
   tickets.registerRoutes(api, counted, AuthController.requireAdmin);
   admin.registerRoutes(api, counted, AuthController.requireAdmin, usage.report);
